@@ -39,6 +39,24 @@ const scanSamples = {
 
 const uploadHistory = [];
 
+// Helper to show a spinner, disable the button (prevent double clicks), and restore cleanly.
+function runWithButtonLoading(button, loadingLabel, durationMs, onComplete) {
+  if (!button || button.disabled) return;
+  const originalHtml = button.innerHTML;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  button.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span><span>${loadingLabel}</span>`;
+  setTimeout(() => {
+    try {
+      onComplete();
+    } finally {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      button.innerHTML = originalHtml;
+    }
+  }, durationMs);
+}
+
 function predictRole(filename) {
   const lower = (filename || "").toLowerCase();
   if (/(lecture|assignment|lab|exam|sem\d|semester|syllabus|thesis|notes|college|ppt)/.test(lower)) {
@@ -100,7 +118,7 @@ function renderDashboard() {
           <p class="quota-line"><b>${a.used.toFixed(1)} GB</b> used of ${a.limit.toFixed(1)} GB</p>
           <div class="bar"><div class="fill" style="width:${pct}%;background:${color}"></div></div>
           <div class="meta-row"><span>${pct}%</span><span>${left.toFixed(1)} GB left</span></div>
-          <button class="btn" type="button" onclick="openScan(${a.no})">Scan &amp; Analyze (Demo)</button>
+          <button class="btn" type="button" onclick="openScan(${a.no}, this)">Scan &amp; Analyze (Demo)</button>
         </article>`;
     })
     .join("");
@@ -110,22 +128,32 @@ function renderDashboard() {
     accounts.map((a) => `<option value="${a.no}">Mail ${a.no} — ${a.role} (${(a.limit - a.used).toFixed(1)} GB free)</option>`).join("");
 }
 
-window.openScan = function (slotNo) {
-  const acc = accounts.find((a) => a.no === slotNo);
-  const data = scanSamples[slotNo];
-  document.getElementById("scanPanel").hidden = false;
-  document.getElementById("scanTitle").textContent = `Scan Results — Mail ${slotNo} (${acc.role})`;
-  document.getElementById("scanSubtitle").textContent = `${acc.email} • ${data.files} files inspected (read-only simulation)`;
+window.openScan = function (slotNo, btnEl) {
+  const showResults = () => {
+    const acc = accounts.find((a) => a.no === slotNo);
+    const data = scanSamples[slotNo];
+    const panel = document.getElementById("scanPanel");
+    panel.hidden = false;
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    document.getElementById("scanTitle").textContent = `Scan Results — Mail ${slotNo} (${acc.role})`;
+    document.getElementById("scanSubtitle").textContent = `${acc.email} • ${data.files} files inspected (read-only simulation)`;
 
-  const dupList = document.getElementById("dupList");
-  dupList.innerHTML = data.duplicates.length
-    ? data.duplicates.map((d) => `<div class="list-item"><span>${d.name} (${d.size})</span><span class="tag">${d.match}</span></div>`).join("")
-    : `<div class="list-item"><span>No duplicate files found — clean!</span></div>`;
+    const dupList = document.getElementById("dupList");
+    dupList.innerHTML = data.duplicates.length
+      ? data.duplicates.map((d) => `<div class="list-item"><span>${d.name} (${d.size})</span><span class="tag">${d.match}</span></div>`).join("")
+      : `<div class="list-item"><span>No duplicate files found — clean!</span></div>`;
 
-  const largeList = document.getElementById("largeList");
-  largeList.innerHTML = data.large.length
-    ? data.large.map((f) => `<div class="list-item"><span>${f.name}</span><b>${f.size}</b></div>`).join("")
-    : `<div class="list-item"><span>No files over 100 MB found.</span></div>`;
+    const largeList = document.getElementById("largeList");
+    largeList.innerHTML = data.large.length
+      ? data.large.map((f) => `<div class="list-item"><span>${f.name}</span><b>${f.size}</b></div>`).join("")
+      : `<div class="list-item"><span>No files over 100 MB found.</span></div>`;
+  };
+
+  if (btnEl) {
+    runWithButtonLoading(btnEl, "Scanning...", 380, showResults);
+  } else {
+    showResults();
+  }
 };
 
 function updatePrediction() {
@@ -167,29 +195,33 @@ document.getElementById("uploadForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const filename = document.getElementById("filenameInput").value.trim();
   if (!filename) return;
-  const pred = predictRole(filename);
-  const override = document.getElementById("targetSlot").value;
-  const target = override === "auto"
-    ? chooseAccount(pred.role)
-    : accounts.find((a) => String(a.no) === override) || chooseAccount(pred.role);
+  const submitBtn = e.target.querySelector('button[type="submit"]');
 
-  uploadHistory.unshift({
-    filename,
-    account: `Mail ${target.no}`,
-    predicted: pred.role,
-    chosen: target.role,
-    size: "2.4 MB (sim)",
+  runWithButtonLoading(submitBtn, "Uploading...", 480, () => {
+    const pred = predictRole(filename);
+    const override = document.getElementById("targetSlot").value;
+    const target = override === "auto"
+      ? chooseAccount(pred.role)
+      : accounts.find((a) => String(a.no) === override) || chooseAccount(pred.role);
+
+    uploadHistory.unshift({
+      filename,
+      account: `Mail ${target.no}`,
+      predicted: pred.role,
+      chosen: target.role,
+      size: "2.4 MB (sim)",
+    });
+
+    const toast = document.getElementById("toast");
+    toast.hidden = false;
+    toast.textContent = `Simulated upload of "${filename}" to Mail ${target.no} (${target.role}). No data left your browser.`;
+
+    document.getElementById("uploadsPanel").hidden = false;
+    document.getElementById("uploadsBody").innerHTML = uploadHistory
+      .slice(0, 6)
+      .map((u) => `<tr><td>${u.filename}</td><td>${u.account}</td><td>${u.predicted}</td><td>${u.chosen}</td><td>${u.size}</td></tr>`)
+      .join("");
   });
-
-  const toast = document.getElementById("toast");
-  toast.hidden = false;
-  toast.textContent = `Simulated upload of "${filename}" to Mail ${target.no} (${target.role}). No data left your browser.`;
-
-  document.getElementById("uploadsPanel").hidden = false;
-  document.getElementById("uploadsBody").innerHTML = uploadHistory
-    .slice(0, 6)
-    .map((u) => `<tr><td>${u.filename}</td><td>${u.account}</td><td>${u.predicted}</td><td>${u.chosen}</td><td>${u.size}</td></tr>`)
-    .join("");
 });
 
 renderDashboard();
@@ -224,8 +256,11 @@ demoNameInput.addEventListener("input", () => {
 document.getElementById("loginForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const name = demoNameInput.value.trim() || "Demo User";
-  try { localStorage.setItem(DEMO_USER_KEY, name); } catch (err) {}
-  showDashboard(name);
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  runWithButtonLoading(submitBtn, "Opening Demo...", 260, () => {
+    try { localStorage.setItem(DEMO_USER_KEY, name); } catch (err) {}
+    showDashboard(name);
+  });
 });
 
 document.getElementById("skipLoginBtn").addEventListener("click", () => {
@@ -248,4 +283,3 @@ try {
 } catch (err) {
   showLogin();
 }
-

@@ -1,0 +1,106 @@
+/* Shared micro-interactions & smooth transitions for Smart Storage Manager (desktop & web app). */
+@keyframes ssmFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ssmSpin {
+  to { transform: rotate(360deg); }
+}
+
+.main, .card, .upload, .alert, .predict-box {
+  animation: ssmFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card, .total-box, .upload {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.18s ease,
+              border-color 0.18s ease;
+}
+.card:hover, .total-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+}
+
+.fill, .total-bar > div {
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button, .btn, .btn-sm, .chip, .logout-btn {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.16s ease,
+              background-color 0.16s ease,
+              border-color 0.16s ease,
+              color 0.16s ease,
+              opacity 0.16s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:hover:not(:disabled),
+.btn:hover:not(:disabled),
+.btn-sm:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+}
+button:active:not(:disabled),
+.btn:active:not(:disabled),
+.btn-sm:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+}
+.chip:hover {
+  background: #e0ecff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8;
+  transform: translateY(-1px);
+}
+.chip:active {
+  transform: scale(0.95);
+}
+
+button:focus-visible,
+.btn:focus-visible,
+.btn-sm:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+button:disabled,
+.btn:disabled,
+.btn-sm:disabled {
+  cursor: wait;
+  opacity: 0.82;
+  transform: none;
+}
+
+.ssm-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255, 255, 255, 0.42);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: ssmSpin 0.65s linear infinite;
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+.btn-light .ssm-spinner,
+.btn-danger .ssm-spinner {
+  border-color: rgba(51, 65, 85, 0.25);
+  border-top-color: currentColor;
+}
+
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; gap: 10px; }
+  .head-row h1 { font-size: 24px !important; }
+  .total-box { width: 100%; min-width: 0 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
