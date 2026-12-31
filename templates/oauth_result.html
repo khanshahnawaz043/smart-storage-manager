@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} - Smart Storage Manager</title>
+  <link rel="icon" type="image/png" href="/static/logo.png">
+  <link rel="stylesheet" href="/static/ui.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
+      color: #1f2937;
+    }
+    .result-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 30px 30px;
+      border-radius: 20px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      text-align: center;
+      animation: ssmFadeUp 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+    }
+    .brand span {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.01em;
+    }
+
+    /* Animated SVG Status Icon */
+    .icon-wrap {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popScale 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .icon-wrap.success { background: #e6f4ea; }
+    .icon-wrap.error { background: #fce8e6; }
+    .status-svg {
+      width: 44px;
+      height: 44px;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .circle-path {
+      stroke-width: 3;
+      stroke-dasharray: 126;
+      stroke-dashoffset: 126;
+      animation: drawStroke 0.42s ease-out forwards;
+    }
+    .check-path {
+      stroke-width: 3.5;
+      stroke-dasharray: 32;
+      stroke-dashoffset: 32;
+      animation: drawStroke 0.28s 0.22s ease-out forwards;
+    }
+    .cross-path {
+      stroke-width: 3.5;
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      animation: drawStroke 0.26s 0.22s ease-out forwards;
+    }
+    .success .circle-path, .success .check-path { stroke: #16a34a; }
+    .error .circle-path, .error .cross-path { stroke: #dc2626; }
+
+    @keyframes drawStroke { to { stroke-dashoffset: 0; } }
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    h1 {
+      font-size: 23px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .account-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .account-email {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      word-break: break-all;
+    }
+    .role-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .error-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+    .message {
+      font-size: 14px;
+      color: #4b5563;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+    .countdown {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+    .close-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .close-btn.success { background: #16a34a; box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25); }
+    .close-btn.success:hover { background: #15803d; }
+    .close-btn.error { background: #dc2626; box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25); }
+    .close-btn.error:hover { background: #b91c1c; }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 480px) {
+      .result-card { padding: 28px 20px 24px; border-radius: 16px; }
+      h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="result-card">
+    <div class="brand">
+      <img src="/static/logo.png" alt="Smart Storage Manager Logo">
+      <span>Smart Storage Manager</span>
+    </div>
+
+    {% if status == 'success' %}
+      <div class="icon-wrap success" aria-hidden="true">
+        <svg class="status-svg" viewBox="0 0 48 48">
+          <circle class="circle-path" cx="24" cy="24" r="20"></circle>
+          <path class="check-path" d="M15 24.5l6 6 12-12.5"></path>
+        </svg>
+      </div>
+      <h1>Connected Successfully</h1>
+      <div class="account-pill">
+        <span class="account-email">{{ email }}</span>
+        <span class="role-badge">{{ role }}</span>
+      </div>
+      <p class="message">You can close this browser tab and return to Smart Storage Manager.</p>
+      <p class="countdown" id="countdownText">This tab will close automatically in <b>3</b>s...</p>
+      <button type="button" class="close-btn success" id="closeTabBtn">Close Tab</button>
+    {% else %}
+      <div class="icon-wrap error" aria-hidden="true">
+        <svg class="status-svg" viewBox="0 0 48 48">
+          <circle class="circle-path" cx="24" cy="24" r="20"></circle>
+          <path class="cross-path" d="M16.5 16.5l15 15M31.5 16.5l-15 15"></path>
+        </svg>
+      </div>
+      <h1>{{ heading }}</h1>
+      {% if error_message %}
+        <div class="error-box">{{ error_message }}</div>
+      {% endif %}
+      <p class="message">You can close this browser tab and try again in Smart Storage Manager.</p>
+      <button type="button" class="close-btn error" id="closeTabBtn">Close Tab</button>
+    {% endif %}
+
+    <p class="footer-note">Google OAuth 2.0 • Tokens encrypted locally with Fernet</p>
+  </main>
+
+  <script>
+    const closeBtn = document.getElementById("closeTabBtn");
+    const countdownEl = document.getElementById("countdownText");
+
+    function attemptClose() {
+      window.open("", "_self");
+      window.close();
+      if (countdownEl) {
+        countdownEl.textContent = "If the tab stayed open, you may safely close it manually.";
+      }
+    }
+
+    closeBtn.addEventListener("click", attemptClose);
+
+    {% if status == 'success' %}
+      let remaining = 3;
+      const timer = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          countdownEl.innerHTML = `This tab will close automatically in <b>${remaining}</b>s...`;
+        } else {
+          clearInterval(timer);
+          attemptClose();
+        }
+      }, 1000);
+    {% endif %}
+  </script>
+  <script src="/static/ui.js"></script>
+</body>
+</html>

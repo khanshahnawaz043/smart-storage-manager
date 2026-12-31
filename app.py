@@ -211,7 +211,13 @@ def create_app(test_config: dict | None = None) -> Flask:
             msg = f"Google authorization cancelled or denied: {request.args.get('error')}"
             if is_desktop:
                 app.extensions["oauth_results"][received_state] = {"status": "error", "message": msg}
-                return f"<html><body style='font-family:Arial;padding:40px;text-align:center'><h2>Sign-In Cancelled</h2><p>{msg}</p><p>You can close this tab and return to Smart Storage Manager.</p></body></html>", 400
+                return render_template(
+                    "oauth_result.html",
+                    status="error",
+                    title="Sign-In Cancelled",
+                    heading="Sign-In Cancelled",
+                    error_message=msg,
+                ), 400
             flash(msg, "warning")
             return redirect(url_for("index"))
 
@@ -241,16 +247,24 @@ def create_app(test_config: dict | None = None) -> Flask:
             )
             if is_desktop:
                 app.extensions["oauth_results"][received_state] = {"status": "done", "email": email, "role": role}
-                return (
-                    f"<html><body style='font-family:Arial;padding:40px;text-align:center'>"
-                    f"<h2>Connected {email} ({role})</h2>"
-                    f"<p>You can close this browser tab and return to Smart Storage Manager.</p></body></html>"
+                return render_template(
+                    "oauth_result.html",
+                    status="success",
+                    title="Connected Successfully",
+                    email=email,
+                    role=role,
                 )
             flash(f"Connected {email} as {role}!", "success")
         except Exception as exc:
             if is_desktop:
                 app.extensions["oauth_results"][received_state] = {"status": "error", "message": str(exc)}
-                return f"<html><body style='font-family:Arial;padding:40px;text-align:center'><h2>Connection Failed</h2><p>{exc}</p><p>You can close this tab and try again in Smart Storage Manager.</p></body></html>", 500
+                return render_template(
+                    "oauth_result.html",
+                    status="error",
+                    title="Connection Failed",
+                    heading="Connection Failed",
+                    error_message=str(exc),
+                ), 500
             flash(f"Failed to connect account: {exc}", "error")
 
         return redirect(url_for("index"))
