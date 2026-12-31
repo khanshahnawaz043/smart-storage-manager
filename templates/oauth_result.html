@@ -222,13 +222,24 @@
   <script>
     const closeBtn = document.getElementById("closeTabBtn");
     const countdownEl = document.getElementById("countdownText");
+    const shortcut = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? "Cmd + W" : "Ctrl + W";
 
     function attemptClose() {
       window.open("", "_self");
       window.close();
-      if (countdownEl) {
-        countdownEl.textContent = "If the tab stayed open, you may safely close it manually.";
-      }
+      // Modern browsers block window.close() on tabs opened by the OS (webbrowser.open).
+      // Give clear, immediate feedback instead of looking broken.
+      setTimeout(() => {
+        if (!window.closed) {
+          closeBtn.textContent = `Press ${shortcut} to Close Tab`;
+          closeBtn.disabled = true;
+          closeBtn.style.cursor = "default";
+          closeBtn.style.opacity = "0.9";
+          if (countdownEl) {
+            countdownEl.textContent = `Browser security prevented auto-close. Press ${shortcut} to return to Smart Storage Manager.`;
+          }
+        }
+      }, 150);
     }
 
     closeBtn.addEventListener("click", attemptClose);
