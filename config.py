@@ -6,13 +6,12 @@ from dotenv import load_dotenv
 if getattr(sys, "frozen", False):
     BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
     # Place user config/secrets beside the .app bundle (never hardcode secrets inside the bundle).
-    _app_parent = Path(sys.executable).resolve().parents[3]
-    if (_app_parent / ".env").exists():
-        BASE_DIR = _app_parent
-    elif (Path.cwd() / ".env").exists():
-        BASE_DIR = Path.cwd()
-    else:
-        BASE_DIR = _app_parent
+    _exe = Path(sys.executable).resolve()
+    _candidates = [_exe.parents[3]]
+    if len(_exe.parents) > 4:
+        _candidates.append(_exe.parents[4])
+    _candidates.append(Path.cwd())
+    BASE_DIR = next((p for p in _candidates if (p / ".env").exists()), _exe.parents[3])
 else:
     BUNDLE_DIR = Path(__file__).resolve().parent
     BASE_DIR = BUNDLE_DIR
