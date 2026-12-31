@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Account</title><link rel="icon" type="image/png" href="/static/logo.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f0f4ff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:white;width:100%;max-width:420px;padding:30px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.12);text-align:center}
+.card img{width:60px;height:60px;border-radius:14px;margin-bottom:10px}
+.card h2{font-size:22px;margin-bottom:6px}.card p{color:#666;font-size:14px;margin-bottom:18px}
+label{display:block;text-align:left;font-weight:bold;font-size:14px;margin:14px 0 6px}
+input{width:100%;padding:13px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;outline:none}
+input:focus{border-color:#4285F4}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:7px 12px;background:#f1f5f9;border-radius:20px;font-size:13px;cursor:pointer;border:1px solid #e2e8f0}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;background:#34A853;color:white;font-weight:bold;font-size:15px;cursor:pointer;margin-top:18px}
+.back{color:#666;font-size:13px;display:block;margin-top:12px}
+</style></head>
+<body><div class="card">
+<img src="/static/logo.png"><h2>+ Add New Account</h2><p>What label would you like to give this Google account?</p>
+<form action="/add-account" method="post">
+<label>Account Label</label>
+<input type="text" name="custom_role" id="roleInput" placeholder="e.g., Photos, College, Backups" required>
+<div class="chips">
+<button type="button" class="chip" onclick="document.getElementById('roleInput').value='PHOTOS ONLY'">Photos</button>
+<button type="button" class="chip" onclick="document.getElementById('roleInput').value='DOCUMENTS'">Documents</button>
+<button type="button" class="chip" onclick="document.getElementById('roleInput').value='VIDEOS'">Videos</button>
+<button type="button" class="chip" onclick="document.getElementById('roleInput').value='COLLEGE'">College</button>
+<button type="button" class="chip" onclick="document.getElementById('roleInput').value='GAMING'">Gaming</button>
+<button type="button" class="chip" onclick="document.getElementById('roleInput').value='EXTRA'">Extra</button>
+</div><button class="btn" type="submit">Continue with Google →</button>
+</form><a href="/" class="back">⬅ Back to Dashboard</a>
+</div></body></html>

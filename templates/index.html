@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Storage Manager</title>
+  <link rel="icon" type="image/png" href="/static/logo.png">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+    body{background:#f6f8fc;color:#1f2937}
+    .topbar{background:white;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+    .logo-area{display:flex;align-items:center;gap:10px}
+    .topbar h2{font-size:19px}
+    .right{display:flex;align-items:center;gap:10px}
+    .pill{background:#e6f4ea;color:#137333;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+    .avatar{width:32px;height:32px;background:#4285F4;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold}
+    .main{padding:20px;max-width:1100px;margin:auto}
+    .alert{padding:12px 16px;border-radius:10px;margin-bottom:14px;font-size:14px;font-weight:bold}
+    .alert-success{background:#e6f4ea;color:#137333}
+    .alert-warning{background:#fef7e0;color:#b06000}
+    .alert-error{background:#fce8e6;color:#c5221f}
+    .head-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px;margin-bottom:18px}
+    .head-row h1{font-size:32px}.head-row h1 span{color:#2563eb;font-size:20px}
+    .total-box{background:white;padding:14px;border-radius:14px;min-width:290px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+    .total-top{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+    .total-bar{height:10px;background:#e2e8f0;border-radius:10px;display:flex;overflow:hidden;margin-top:10px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    .card{background:white;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+    .icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+    .badge{font-size:11px;font-weight:bold;padding:5px 9px;border-radius:8px;background:#e0f2ff;color:#0369a1;height:fit-content}
+    .card h3{font-size:20px;margin:12px 0 4px}.email{color:#666;font-size:13px;word-break:break-all}
+    .bar{height:8px;background:#eee;border-radius:10px;margin:10px 0;overflow:hidden}.fill{height:100%}
+    .btn{width:100%;padding:11px;border:none;border-radius:10px;background:#1473e6;color:white;font-weight:bold;cursor:pointer}
+    .btn-row{display:flex;gap:8px;margin-top:8px}
+    .btn-sm{flex:1;padding:8px;border:none;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer}
+    .btn-light{background:#f1f5f9;color:#334155}
+    .btn-danger{background:#fee2e2;color:#b91c1c}
+    .upload{background:white;border-radius:14px;padding:18px;margin-top:16px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+    input[type=file],select{width:100%;padding:10px;border:2px dashed #cbd5e1;border-radius:10px;margin:10px 0;background:#fff}
+    select{border:1px solid #cbd5e1}
+    .predict-box{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:10px 12px;border-radius:10px;font-size:13px;margin:8px 0;display:none}
+    .tip{background:white;border-radius:10px;padding:12px;margin-top:14px;font-size:13px}
+    .connect-row{margin-top:20px;text-align:center}
+    table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+    th,td{text-align:left;padding:8px;border-bottom:1px solid #eee}
+    .logout-btn{background:none;border:none;color:#dc2626;font-size:13px;cursor:pointer;text-decoration:underline}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo-area">
+      <img src="/static/logo.png" style="width:38px;height:38px;border-radius:10px;">
+      <h2>Smart Storage Manager</h2>
+    </div>
+    <div class="right">
+      <span class="pill">● Encrypted SQLite Ready</span>
+      <span style="font-weight:bold;">{{ user_name }}</span>
+      <div class="avatar">{{ user_name[0] | upper }}</div>
+    </div>
+  </div>
+
+  <div class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert alert-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="head-row">
+      <div>
+        <h1>Smart Storage Manager<br><span>{{ accounts|length }} Gmail = {{ total_limit }} GB Free Storage</span></h1>
+      </div>
+      <div class="total-box">
+        <div class="total-top">
+          <span>Total: <b>{{ total_limit }} GB</b></span>
+          <span>Used: <b>{{ total_used }} GB</b></span>
+          <span>Free: <b>{{ total_left }} GB</b></span>
+        </div>
+        <div class="total-bar">
+          {% set colors = ['#4285F4', '#34A853', '#FBBC04', '#EA4335', '#7C3AED', '#0EA5E9'] %}
+          {% for acc in accounts %}
+            <div title="Mail {{ acc.no }}: {{ acc.used }} GB"
+                 style="width:{{ (acc.used_bytes / (accounts|sum(attribute='limit_bytes')) * 100) if accounts|sum(attribute='limit_bytes') else 0 }}%;background:{{ colors[loop.index0 % colors|length] }}"></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      {% for acc in accounts %}
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;">
+          <div class="icon" style="background:#eef2ff;">📁</div>
+          <span class="badge">{{ acc.role }}</span>
+        </div>
+        <h3>Mail {{ acc.no }}</h3>
+        <p class="email">{{ acc.email }}</p>
+        <p style="margin-top:14px;"><b>{{ acc.used }} GB</b> used of {{ acc.limit }} GB</p>
+        <div class="bar">
+          <div class="fill" style="width:{{ acc.percent }}%;background:{% if acc.percent>85 %}#dc2626{% elif acc.percent>60 %}#f59e0b{% else %}#16a34a{% endif %}"></div>
+        </div>
+        <p style="display:flex;justify-content:space-between;font-weight:bold;">
+          <span>{{ acc.percent }}%</span>
+          <span>{{ acc.left }} GB left</span>
+        </p><br>
+        <a href="/scan/{{ acc.no }}"><button class="btn" type="button">🔍 Scan &amp; Analyze</button></a>
+        <div class="btn-row">
+          <form action="/refresh/{{ acc.no }}" method="post" style="flex:1;">
+            <button class="btn-sm btn-light" type="submit" style="width:100%;">↻ Refresh</button>
+          </form>
+          <form action="/account/{{ acc.no }}/delete" method="post" style="flex:1;" onsubmit="return confirm('Disconnect Mail {{ acc.no }}?');">
+            <button class="btn-sm btn-danger" type="submit" style="width:100%;">Remove</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if not accounts %}
+      <div class="upload" style="text-align:center;">
+        <h3>No Accounts Connected Yet</h3>
+        <p style="color:#666;font-size:13px;margin-top:6px;">Connect your first Google account to start managing storage.</p>
+      </div>
+    {% endif %}
+
+    <div class="upload">
+      <h3>📤 Smart Upload (AI/ML Router)</h3>
+      <p style="color:#666;font-size:13px;">Select a file — our local scikit-learn classifier recommends the best account automatically.</p>
+      <form action="/upload" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" id="fileInput" required>
+        <div id="predictBox" class="predict-box"></div>
+        <label for="targetSlot" style="font-size:13px;font-weight:bold;">Destination Account:</label>
+        <select name="target_slot" id="targetSlot">
+          <option value="auto">✨ Auto (Recommended by ML Router)</option>
+          {% for acc in accounts %}
+            <option value="{{ acc.no }}">Mail {{ acc.no }} — {{ acc.role }} ({{ acc.left }} GB free)</option>
+          {% endfor %}
+        </select>
+        <button class="btn" type="submit">Upload File</button>
+      </form>
+    </div>
+
+    {% if recent_uploads %}
+    <div class="upload">
+      <h3>🕒 Recent Uploads</h3>
+      <table>
+        <thead>
+          <tr><th>File</th><th>Account</th><th>Predicted</th><th>Chosen</th><th>Size</th></tr>
+        </thead>
+        <tbody>
+          {% for u in recent_uploads %}
+          <tr>
+            <td>{{ u.filename }}</td>
+            <td>Mail {{ u.slot_no }}</td>
+            <td>{{ u.predicted_role }}</td>
+            <td>{{ u.chosen_role }}</td>
+            <td>{{ (u.size_bytes / 1024 / 1024) | round(2) }} MB</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="tip">ⓘ Tip: Tokens are encrypted with Fernet in local SQLite (<code>ssm.db</code>) — never stored in browser cookies.</div>
+    <div class="connect-row">
+      <h3 style="margin-bottom:6px;">{{ accounts|length }} / 99 Accounts Connected</h3>
+      <p style="color:#666;font-size:13px;margin-bottom:12px;">Add accounts with custom roles (Photos, College, Videos, etc.)</p>
+      <a href="/add-account"><button style="padding:14px 28px;border:none;border-radius:12px;background:#34A853;color:white;font-weight:bold;font-size:15px;cursor:pointer;">+ Add New Account</button></a>
+      <br><br>
+      <form action="/logout" method="post" style="display:inline;">
+        <button class="logout-btn" type="submit">Logout</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const predictBox = document.getElementById('predictBox');
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0];
+      if (!file) { predictBox.style.display = 'none'; return; }
+      predictBox.style.display = 'block';
+      predictBox.textContent = 'Analyzing filename with local ML router...';
+      try {
+        const res = await fetch('/api/predict-account', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            filename: file.name,
+            mime_type: file.type || '',
+            size_bytes: file.size || 0
+          })
+        });
+        if (!res.ok) { predictBox.style.display = 'none'; return; }
+        const data = await res.json();
+        const conf = Math.round((data.confidence || 0) * 100);
+        if (data.recommended_slot) {
+          predictBox.textContent = `🤖 ML Suggests: ${data.predicted_role} (${conf}%) → Mail ${data.recommended_slot} (${data.recommended_role}, ${data.recommended_left_gb} GB free). ${data.reason}`;
+        } else {
+          predictBox.textContent = `🤖 Predicted category: ${data.predicted_role} (${conf}%). Connect an account to upload.`;
+        }
+      } catch (err) {
+        predictBox.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

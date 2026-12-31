@@ -1,0 +1,25 @@
+# Secrets & OAuth credentials (NEVER commit these)
+.env
+client_secret*.json
+token*.json
+
+# Local database & ML model cache
+*.db
+*.sqlite3
+*.joblib
+
+# Python virtual environment & bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# macOS & editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Loose scratch images in project root (keep static/logo.png tracked)
+/WhatsApp Image*.jpg
+/image_*.jpg

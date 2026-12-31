@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scan Result - Mail {{ account_no }}</title>
+  <link rel="icon" type="image/png" href="/static/logo.png">
+  <style>
+    *{box-sizing:border-box;font-family:Arial,sans-serif}
+    body{background:#f5f7fb;padding:20px;color:#1f2937;max-width:960px;margin:auto}
+    .card{background:white;padding:20px;margin:14px 0;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+    .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+    .item:last-child{border-bottom:none}
+    .badge{font-size:11px;font-weight:bold;padding:3px 8px;border-radius:6px;background:#e0f2fe;color:#0369a1}
+    .warn{background:#fef3c7;color:#92400e;padding:10px 14px;border-radius:10px;font-size:13px;margin:10px 0}
+    button{padding:10px 18px;background:#4285F4;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+    a.link{color:#2563eb;text-decoration:none;font-size:12px;font-weight:bold}
+  </style>
+</head>
+<body>
+  <a href="/"><button type="button">⬅ Back to Dashboard</button></a>
+  <h1 style="margin-top:16px;">🔍 Scan — Mail {{ account_no }} ({{ account_role }})</h1>
+  <p style="color:#555;margin-top:6px;">
+    {{ account_email }} | Total Files: <b>{{ total_files }}</b> | Total Size: <b>{{ total_size }} GB</b> | Potential Reclaimable: <b>{{ reclaimable_mb }} MB</b>
+  </p>
+  {% if truncated %}
+    <div class="warn">Note: Scan stopped at the first 2,000 files to stay fast and respect free API quota.</div>
+  {% endif %}
+
+  <div class="card">
+    <h2>📦 Duplicate Files ({{ duplicates|length }})</h2>
+    {% if duplicates %}
+      {% for f in duplicates %}
+      <div class="item">
+        <span>
+          📄 {{ f.name }} — <b>{{ f.size_mb }} MB</b>
+          <span class="badge">{{ f.match_type }} ×{{ f.copies }}</span>
+        </span>
+        <span>
+          {% if f.web_link %}<a class="link" href="{{ f.web_link }}" target="_blank" rel="noopener">Open in Drive ↗</a>{% else %}<span style="color:grey;">Read-Only</span>{% endif %}
+        </span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p style="margin-top:10px;color:#15803d;">No duplicate files found — your Drive looks clean!</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Large Files — 100 MB+ ({{ large_files|length }})</h2>
+    {% if large_files %}
+      {% for f in large_files %}
+      <div class="item">
+        <span>🎬 {{ f.name }} — <b>{{ f.size_gb }} GB</b> ({{ f.size_mb }} MB)</span>
+        <span>
+          {% if f.web_link %}<a class="link" href="{{ f.web_link }}" target="_blank" rel="noopener">Open in Drive ↗</a>{% else %}<span style="color:grey;">Read-Only</span>{% endif %}
+        </span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p style="margin-top:10px;color:#15803d;">No files larger than 100 MB found!</p>
+    {% endif %}
+  </div>
+</body>
+</html>
