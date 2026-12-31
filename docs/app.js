@@ -193,3 +193,59 @@ document.getElementById("uploadForm").addEventListener("submit", (e) => {
 });
 
 renderDashboard();
+
+// --- Browser-only Login / Welcome Screen (uses localStorage, zero server calls) ---
+const DEMO_USER_KEY = "ssm_demo_user";
+const loginScreen = document.getElementById("loginScreen");
+const appShell = document.getElementById("appShell");
+const demoNameInput = document.getElementById("demoNameInput");
+const loginAvatar = document.getElementById("loginAvatar");
+const topUserName = document.getElementById("topUserName");
+const topUserAvatar = document.getElementById("topUserAvatar");
+
+function showDashboard(name) {
+  const cleanName = (name || "Demo User").trim() || "Demo User";
+  topUserName.textContent = cleanName;
+  topUserAvatar.textContent = cleanName.charAt(0).toUpperCase();
+  loginScreen.hidden = true;
+  appShell.hidden = false;
+}
+
+function showLogin() {
+  loginScreen.hidden = false;
+  appShell.hidden = true;
+}
+
+demoNameInput.addEventListener("input", () => {
+  const val = demoNameInput.value.trim();
+  loginAvatar.textContent = val ? val.charAt(0).toUpperCase() : "D";
+});
+
+document.getElementById("loginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = demoNameInput.value.trim() || "Demo User";
+  try { localStorage.setItem(DEMO_USER_KEY, name); } catch (err) {}
+  showDashboard(name);
+});
+
+document.getElementById("skipLoginBtn").addEventListener("click", () => {
+  try { localStorage.setItem(DEMO_USER_KEY, "Demo User"); } catch (err) {}
+  showDashboard("Demo User");
+});
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  try { localStorage.removeItem(DEMO_USER_KEY); } catch (err) {}
+  showLogin();
+});
+
+try {
+  const saved = localStorage.getItem(DEMO_USER_KEY);
+  if (saved) {
+    showDashboard(saved);
+  } else {
+    showLogin();
+  }
+} catch (err) {
+  showLogin();
+}
+

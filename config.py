@@ -1,8 +1,22 @@
 import os
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False):
+    BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    # Place user config/secrets beside the .app bundle (never hardcode secrets inside the bundle).
+    _app_parent = Path(sys.executable).resolve().parents[3]
+    if (_app_parent / ".env").exists():
+        BASE_DIR = _app_parent
+    elif (Path.cwd() / ".env").exists():
+        BASE_DIR = Path.cwd()
+    else:
+        BASE_DIR = _app_parent
+else:
+    BUNDLE_DIR = Path(__file__).resolve().parent
+    BASE_DIR = BUNDLE_DIR
+
 load_dotenv(BASE_DIR / ".env")
 
 

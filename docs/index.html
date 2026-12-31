@@ -8,116 +8,139 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="logo-area">
-      <img src="logo.png" alt="Smart Storage Manager Logo">
-      <h2>Smart Storage Manager</h2>
-    </div>
-    <div class="right">
-      <span class="pill">● Interactive Static Demo (Sample Data)</span>
-      <span class="user-label">Demo User</span>
-      <div class="avatar">D</div>
-    </div>
-  </header>
-
-  <main class="main">
-    <section class="demo-banner">
-      <strong>Privacy-Safe Live Preview:</strong> This GitHub Pages demo runs 100% in your browser using fictional sample data—no Google API calls, no real accounts, and no personal data are stored or sent anywhere.
-    </section>
-
-    <section class="head-row">
-      <div>
-        <h1>Smart Storage Manager<br><span id="summarySubtitle">4 Demo Accounts = 60.0 GB Free Storage</span></h1>
-      </div>
-      <div class="total-box">
-        <div class="total-top">
-          <span>Total: <b id="totalLimit">60.0 GB</b></span>
-          <span>Used: <b id="totalUsed">32.6 GB</b></span>
-          <span>Free: <b id="totalLeft">27.4 GB</b></span>
-        </div>
-        <div class="total-bar" id="totalBar"></div>
-      </div>
-    </section>
-
-    <section class="grid" id="accountsGrid"></section>
-
-    <section class="panel" id="scanPanel" hidden>
-      <div class="panel-head">
-        <div>
-          <h3 id="scanTitle">Scan Results</h3>
-          <p class="muted" id="scanSubtitle"></p>
-        </div>
-        <button class="btn-sm btn-light" type="button" id="closeScanBtn">Close</button>
-      </div>
-      <div class="scan-columns">
-        <div>
-          <h4>Duplicate Files (Simulated MD5 Check)</h4>
-          <div id="dupList" class="list"></div>
-        </div>
-        <div>
-          <h4>Large Files (100 MB+)</h4>
-          <div id="largeList" class="list"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h3>Smart Upload Router (Client-Side Demo)</h3>
-      <p class="muted">Pick any file or try a sample filename—our browser-side rules mirror the real Python <code>scikit-learn</code> router to recommend the best account.</p>
-      <div class="sample-chips">
-        <button type="button" class="chip" data-sample="goa_vacation_01.jpg">goa_vacation_01.jpg</button>
-        <button type="button" class="chip" data-sample="dbms_assignment_3.pdf">dbms_assignment_3.pdf</button>
-        <button type="button" class="chip" data-sample="drone_sunset_4k.mp4">drone_sunset_4k.mp4</button>
-        <button type="button" class="chip" data-sample="bank_statement_2026.pdf">bank_statement_2026.pdf</button>
-      </div>
-      <form id="uploadForm">
-        <input type="text" id="filenameInput" placeholder="Enter a filename (e.g., lecture_notes_unit2.pdf)" required>
-        <input type="file" id="fileInput">
-        <div id="predictBox" class="predict-box" hidden></div>
-        <label class="field-label" for="targetSlot">Destination Account</label>
-        <select id="targetSlot"></select>
-        <button class="btn" type="submit">Simulate Smart Upload</button>
+  <!-- Browser-only Welcome / Login Screen -->
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <img src="logo.png" alt="Smart Storage Manager Logo" class="login-logo">
+      <h2>Welcome Back</h2>
+      <p class="login-sub">Smart Storage Manager — Interactive Web Demo<br>Manage multiple Google Drive accounts in one place</p>
+      <div class="login-avatar" id="loginAvatar">D</div>
+      <form id="loginForm">
+        <label class="field-label" for="demoNameInput">Your Name</label>
+        <input type="text" id="demoNameInput" placeholder="e.g., Demo User" required>
+        <label class="field-label" for="demoEmailInput">Primary Email (Optional)</label>
+        <input type="email" id="demoEmailInput" placeholder="demo@example.com">
+        <button class="btn" type="submit">Continue to Demo →</button>
       </form>
-      <div id="toast" class="toast" hidden></div>
-    </section>
+      <button class="btn-link" type="button" id="skipLoginBtn">Skip Login &amp; Preview Dashboard</button>
+      <p class="login-note">100% browser-only preview • Fictional sample data • Zero data leaves your device</p>
+    </div>
+  </section>
 
-    <section class="panel" id="uploadsPanel" hidden>
-      <h3>Simulated Upload History</h3>
-      <table>
-        <thead>
-          <tr><th>File</th><th>Account</th><th>Predicted</th><th>Chosen</th><th>Size</th></tr>
-        </thead>
-        <tbody id="uploadsBody"></tbody>
-      </table>
-    </section>
-
-    <section class="panel info-grid">
-      <div>
-        <h3>Full App Tech Stack</h3>
-        <ul class="clean-list">
-          <li><b>Backend:</b> Python 3.14 + Flask</li>
-          <li><b>Desktop:</b> <code>pywebview</code> (native macOS WKWebView)</li>
-          <li><b>Database:</b> SQLite + Fernet-encrypted OAuth tokens</li>
-          <li><b>AI/ML:</b> <code>scikit-learn</code> (TF-IDF + LogisticRegression)</li>
-          <li><b>API:</b> Google OAuth 2.0 (PKCE) + Google Drive API v3</li>
-        </ul>
+  <!-- Main Dashboard -->
+  <div id="appShell" hidden>
+    <header class="topbar">
+      <div class="logo-area">
+        <img src="logo.png" alt="Smart Storage Manager Logo">
+        <h2>Smart Storage Manager</h2>
       </div>
-      <div>
-        <h3>Security Design</h3>
-        <ul class="clean-list">
-          <li>Zero credentials or <code>.env</code> committed to Git</li>
-          <li>Least-privilege Drive scopes only</li>
-          <li>Read-only duplicate &amp; large-file scanning</li>
-          <li>CSRF <code>state</code> + PKCE verification on OAuth callbacks</li>
-          <li>11/11 automated unit &amp; route tests passing</li>
-        </ul>
+      <div class="right">
+        <span class="pill">● Interactive Static Demo (Sample Data)</span>
+        <span class="user-label" id="topUserName">Demo User</span>
+        <div class="avatar" id="topUserAvatar">D</div>
+        <button class="btn-sm btn-light" type="button" id="logoutBtn">Logout</button>
       </div>
-    </section>
+    </header>
 
-    <footer class="footer">
-      <p>Static portfolio demo hosted on GitHub Pages • Real desktop &amp; Flask app runs locally with your own encrypted SQLite database.</p>
-    </footer>
-  </main>
+    <main class="main">
+      <section class="demo-banner">
+        <strong>Privacy-Safe Live Preview:</strong> This GitHub Pages demo runs 100% in your browser using fictional sample data—no Google API calls, no real accounts, and no personal data are stored or sent anywhere.
+      </section>
+
+      <section class="head-row">
+        <div>
+          <h1>Smart Storage Manager<br><span id="summarySubtitle">4 Demo Accounts = 60.0 GB Free Storage</span></h1>
+        </div>
+        <div class="total-box">
+          <div class="total-top">
+            <span>Total: <b id="totalLimit">60.0 GB</b></span>
+            <span>Used: <b id="totalUsed">32.6 GB</b></span>
+            <span>Free: <b id="totalLeft">27.4 GB</b></span>
+          </div>
+          <div class="total-bar" id="totalBar"></div>
+        </div>
+      </section>
+
+      <section class="grid" id="accountsGrid"></section>
+
+      <section class="panel" id="scanPanel" hidden>
+        <div class="panel-head">
+          <div>
+            <h3 id="scanTitle">Scan Results</h3>
+            <p class="muted" id="scanSubtitle"></p>
+          </div>
+          <button class="btn-sm btn-light" type="button" id="closeScanBtn">Close</button>
+        </div>
+        <div class="scan-columns">
+          <div>
+            <h4>Duplicate Files (Simulated MD5 Check)</h4>
+            <div id="dupList" class="list"></div>
+          </div>
+          <div>
+            <h4>Large Files (100 MB+)</h4>
+            <div id="largeList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Smart Upload Router (Client-Side Demo)</h3>
+        <p class="muted">Pick any file or try a sample filename—our browser-side rules mirror the real Python <code>scikit-learn</code> router to recommend the best account.</p>
+        <div class="sample-chips">
+          <button type="button" class="chip" data-sample="goa_vacation_01.jpg">goa_vacation_01.jpg</button>
+          <button type="button" class="chip" data-sample="dbms_assignment_3.pdf">dbms_assignment_3.pdf</button>
+          <button type="button" class="chip" data-sample="drone_sunset_4k.mp4">drone_sunset_4k.mp4</button>
+          <button type="button" class="chip" data-sample="bank_statement_2026.pdf">bank_statement_2026.pdf</button>
+        </div>
+        <form id="uploadForm">
+          <input type="text" id="filenameInput" placeholder="Enter a filename (e.g., lecture_notes_unit2.pdf)" required>
+          <input type="file" id="fileInput">
+          <div id="predictBox" class="predict-box" hidden></div>
+          <label class="field-label" for="targetSlot">Destination Account</label>
+          <select id="targetSlot"></select>
+          <button class="btn" type="submit">Simulate Smart Upload</button>
+        </form>
+        <div id="toast" class="toast" hidden></div>
+      </section>
+
+      <section class="panel" id="uploadsPanel" hidden>
+        <h3>Simulated Upload History</h3>
+        <table>
+          <thead>
+            <tr><th>File</th><th>Account</th><th>Predicted</th><th>Chosen</th><th>Size</th></tr>
+          </thead>
+          <tbody id="uploadsBody"></tbody>
+        </table>
+      </section>
+
+      <section class="panel info-grid">
+        <div>
+          <h3>Full App Tech Stack</h3>
+          <ul class="clean-list">
+            <li><b>Backend:</b> Python 3.14 + Flask</li>
+            <li><b>Desktop:</b> <code>pywebview</code> (native macOS WKWebView)</li>
+            <li><b>Database:</b> SQLite + Fernet-encrypted OAuth tokens</li>
+            <li><b>AI/ML:</b> <code>scikit-learn</code> (TF-IDF + LogisticRegression)</li>
+            <li><b>API:</b> Google OAuth 2.0 (PKCE) + Google Drive API v3</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Security Design</h3>
+          <ul class="clean-list">
+            <li>Zero credentials or <code>.env</code> committed to Git</li>
+            <li>Least-privilege Drive scopes only</li>
+            <li>Read-only duplicate &amp; large-file scanning</li>
+            <li>CSRF <code>state</code> + PKCE verification on OAuth callbacks</li>
+            <li>11/11 automated unit &amp; route tests passing</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>Static portfolio demo hosted on GitHub Pages • Real desktop &amp; Flask app runs locally with your own encrypted SQLite database.</p>
+      </footer>
+    </main>
+  </div>
 
   <script src="app.js"></script>
 </body>

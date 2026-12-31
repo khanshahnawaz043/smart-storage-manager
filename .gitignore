@@ -23,3 +23,9 @@ __pycache__/
 # Loose scratch images in project root (keep static/logo.png tracked)
 /WhatsApp Image*.jpg
 /image_*.jpg
+
+# PyInstaller build outputs
+build/
+dist/
+*.spec
+

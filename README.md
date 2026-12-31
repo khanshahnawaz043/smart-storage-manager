@@ -2,7 +2,9 @@
 
 A local-first Flask web app that connects multiple Google accounts via Google OAuth 2.0 to monitor combined Google Drive storage, detect duplicate & large files, and smartly route file uploads using a lightweight **local scikit-learn classifier**.
 
-> **100% Free Stack:** Python, Flask, SQLite, Fernet encryption, Google Drive API v3 (free quota), and `scikit-learn` (offline TF-IDF + LogisticRegression). No paid APIs or subscriptions required.
+**Live Interactive Web Demo (Privacy-Safe Sample Data):** https://khanshahnawaz043.github.io/smart-storage-manager/
+
+> **100% Free Stack:** Python, Flask, `pywebview`, SQLite, Fernet encryption, Google Drive API v3 (free quota), and `scikit-learn` (offline TF-IDF + LogisticRegression). No paid APIs or subscriptions required.
 
 ---
 
